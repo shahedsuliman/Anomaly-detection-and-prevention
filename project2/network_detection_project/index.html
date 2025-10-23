@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVision</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            direction: ltr;
+        }
+
+        /* Sticky Navbar */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background-color: #003366;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .content-section {
+            display: none;
+            padding: 20px;
+        }
+
+        .active {
+            display: block;
+        }
+
+        .hero {
+            background-color: #0056b3;
+            color: white;
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .features {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .run-test {
+            text-align: center;
+            margin: 40px;
+        }
+
+        .run-test button {
+            padding: 10px 15px;
+            font-size: 16px;
+            margin: 10px;
+            border-radius: 5px;
+            background-color: #0056b3;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .run-test button:hover {
+            background-color: #003366;
+        }
+
+        .results {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        pre {
+            text-align: left;
+            background-color: #e6e6e6;
+            padding: 10px;
+            border-radius: 5px;
+            display: inline-block;
+            overflow: auto;
+        }
+    </style>
+    <script>
+        // Show Section Functionality
+        function showSection(sectionId) {
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => section.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        // Function to Capture Data
+        async function captureData() {
+            const response = await fetch("http://127.0.0.1:5000/capture_data", { method: "POST" });
+            const result = await response.json();
+            document.getElementById("results").innerHTML = `
+                <h2>Data Capture:</h2>
+                <pre>${JSON.stringify(result.data, null, 2)}</pre>
+            `;
+        }
+
+        // Function to Train Model
+        async function trainModel() {
+            const response = await fetch("http://127.0.0.1:5000/train_model", { method: "POST" });
+            const result = await response.json();
+            document.getElementById("results").innerHTML = `<h2>${result.message}</h2>`;
+        }
+
+        // Function to Run Predictions
+        async function runPrediction() {
+            const response = await fetch("http://127.0.0.1:5000/predict", { method: "POST" });
+            const result = await response.json();
+            document.getElementById("results").innerHTML = `
+                <h2>Predictions:</h2>
+                <pre>${JSON.stringify(result.predictions, null, 2)}</pre>
+            `;
+        }
+
+        // Function to Generate Visualization
+        async function visualizeData() {
+            const img = document.createElement("img");
+            img.src = "http://127.0.0.1:5000/visualize";
+            img.alt = "Visualization";
+            img.style = "max-width: 100%; height: auto; margin-top: 20px;";
+            document.getElementById("results").innerHTML = "<h2>Visualization:</h2>";
+            document.getElementById("results").appendChild(img);
+        }
+
+        // Function to Block an IP Address
+        async function blockIP() {
+            const ip = prompt("Enter the IP address to block:");
+            if (ip) {
+                const response = await fetch("http://127.0.0.1:5000/block_ip", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ ip: ip }),
+                });
+                const result = await response.json();
+                document.getElementById("results").innerHTML = `
+                    <h2>Block IP:</h2>
+                    <p>${result.message || result.error}</p>
+                `;
+            }
+        }
+    </script>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav>
+        <div>
+            <a onclick="showSection('home')">Home</a>
+            <a onclick="showSection('introduction')">Introduction</a>
+            <a onclick="showSection('system')">System</a>
+            <a onclick="showSection('demo')">Demo</a>
+            <a onclick="showSection('contact')">Contact</a>
+        </div>
+    </nav>
+
+    <!-- Sections -->
+    <div id="home" class="content-section active">
+        <div class="hero">
+            <h1>Secure the Future with SecureVision!</h1>
+            <p>Discover and protect your system with real-time anomaly detection and prevention.</p>
+        </div>
+    </div>
+
+    <!-- Demo Section -->
+    <div id="demo" class="content-section">
+        <h1>Run Test</h1>
+        <p>Perform actions like capturing data, training the model, running predictions, and visualizing results.</p>
+
+        <div class="run-test">
+            <button onclick="captureData()">Capture Data</button>
+            <button onclick="trainModel()">Train Model</button>
+            <button onclick="runPrediction()">Run Prediction</button>
+            <button onclick="visualizeData()">Generate Visualization</button>
+            <button onclick="blockIP()">Block IP</button>
+        </div>
+
+        <div id="results" class="results">
+            <!-- Results will be displayed here -->
+        </div>
+    </div>
+
+    <!-- Introduction Section -->
+    <div id="introduction" class="content-section">
+        <h1>About Our Project</h1>
+        <p>
+            SecureVision aims to detect and prevent DOS attacks using advanced machine learning techniques, ensuring network safety and reliability.
+        </p>
+    </div>
+
+    <!-- System Section -->
+    <div id="system" class="content-section">
+        <h1>System Overview</h1>
+        <p>
+            SecureVision integrates data collection, model training, and anomaly detection to identify potential DOS attacks in real-time.
+        </p>
+    </div>
+
+    <!-- Contact Section -->
+    <div id="contact" class="content-section">
+        <h1>Contact Us</h1>
+        <p>Email: support@securevision.com</p>
+    </div>
+</body>
+</html>
